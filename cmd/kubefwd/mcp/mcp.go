@@ -4,13 +4,7 @@
 package mcp
 
 import (
-	"fmt"
-	"os"
-
-	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
-	"github.com/txn2/kubefwd/pkg/fwdapi/types"
-	"github.com/txn2/kubefwd/pkg/fwdmcp"
 )
 
 var (
@@ -84,96 +78,32 @@ The MCP server provides developer-focused tools for:
 }
 
 func runMCP(_ *cobra.Command, _ []string) {
+	_ = "STUB: not implemented"
 	// Configure logging to stderr (stdout is used for MCP stdio transport)
-	log.SetOutput(os.Stderr)
-	if verbose {
-		log.SetLevel(log.DebugLevel)
-	} else {
-		log.SetLevel(log.WarnLevel)
-	}
-
-	log.Infof("Starting kubefwd MCP server (version %s)", Version)
-	log.Infof("Connecting to REST API at: %s", apiURL)
-
-	// Initialize MCP server first so tools are registered for discovery
-	// (allows Smithery and other registries to introspect capabilities)
-	server := fwdmcp.Init(Version)
-
-	// Check API connection - if unavailable, tools will return helpful errors
-	apiAvailable := false
-	if err := verifyAPIConnection(apiURL); err != nil {
-		log.Warnf("Cannot connect to kubefwd API at %s: %v", apiURL, err)
-		log.Warn("MCP server will start but tools require kubefwd to be running.")
-		log.Warn("Start kubefwd in another terminal with: sudo -E kubefwd")
-	} else {
-		log.Info("API connection verified")
-		apiAvailable = true
-	}
-
-	// Only set up HTTP adapters if API is available
-	// If not available, providers stay nil and handlers return helpful instructions
-	if apiAvailable {
-		// Create HTTP-based adapters
-		stateReader := fwdmcp.NewStateReaderHTTP(apiURL)
-		metricsProvider := fwdmcp.NewMetricsProviderHTTP(apiURL)
-		serviceController := fwdmcp.NewServiceControllerHTTP(apiURL)
-		diagnosticsProvider := fwdmcp.NewDiagnosticsProviderHTTP(apiURL)
-		managerInfo := fwdmcp.NewManagerInfoHTTP(apiURL)
-
-		// Create CRUD HTTP adapters for developer-focused tools
-		namespaceController := fwdmcp.NewNamespaceControllerHTTP(apiURL)
-		serviceCRUD := fwdmcp.NewServiceCRUDHTTP(apiURL)
-		k8sDiscovery := fwdmcp.NewKubernetesDiscoveryHTTP(apiURL)
-		connectionInfo := fwdmcp.NewConnectionInfoProviderHTTP(apiURL)
-
-		// Create enhanced HTTP adapters for AI-optimized tools
-		analysisProvider := fwdmcp.NewAnalysisProviderHTTP(apiURL)
-		httpTrafficProvider := fwdmcp.NewHTTPTrafficProviderHTTP(apiURL)
-		historyProvider := fwdmcp.NewHistoryProviderHTTP(apiURL)
-
-		server.SetStateReader(stateReader)
-		server.SetMetricsProvider(metricsProvider)
-		server.SetServiceController(serviceController)
-		server.SetDiagnosticsProvider(diagnosticsProvider)
-		server.SetManagerInfo(func() types.ManagerInfo {
-			return managerInfo
-		})
-
-		// Set CRUD controllers for developer-focused tools
-		server.SetNamespaceController(namespaceController)
-		server.SetServiceCRUD(serviceCRUD)
-		server.SetKubernetesDiscovery(k8sDiscovery)
-		server.SetConnectionInfoProvider(connectionInfo)
-
-		// Set enhanced providers for AI-optimized tools
-		server.SetAnalysisProvider(analysisProvider)
-		server.SetHTTPTrafficProvider(httpTrafficProvider)
-		server.SetHistoryProvider(historyProvider)
-	}
-
-	log.Info("MCP server initialized, starting stdio transport...")
-
-	// Run stdio server (blocks until client disconnects)
-	if err := server.ServeStdio(); err != nil {
-		log.Errorf("MCP server error: %v", err)
-		os.Exit(1)
-	}
-
-	log.Info("MCP server stopped")
+	return
 }
+
+// Initialize MCP server first so tools are registered for discovery
+// (allows Smithery and other registries to introspect capabilities)
+
+// Check API connection - if unavailable, tools will return helpful errors
+
+// Only set up HTTP adapters if API is available
+// If not available, providers stay nil and handlers return helpful instructions
+
+// Create HTTP-based adapters
+
+// Create CRUD HTTP adapters for developer-focused tools
+
+// Create enhanced HTTP adapters for AI-optimized tools
+
+// Set CRUD controllers for developer-focused tools
+
+// Set enhanced providers for AI-optimized tools
+
+// Run stdio server (blocks until client disconnects)
 
 // verifyAPIConnection checks if the kubefwd API is reachable
-func verifyAPIConnection(baseURL string) error {
-	client := fwdmcp.NewHTTPClient(baseURL)
+func verifyAPIConnection(baseURL string) error { _ = "STUB: not implemented"; return nil }
 
-	var resp struct {
-		Status string `json:"status"`
-	}
-
-	// Try to hit the health endpoint
-	if err := client.Get("/health", &resp); err != nil {
-		return fmt.Errorf("health check failed: %w", err)
-	}
-
-	return nil
-}
+// Try to hit the health endpoint

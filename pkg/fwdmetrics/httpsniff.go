@@ -3,7 +3,6 @@ package fwdmetrics
 import (
 	"bytes"
 	"regexp"
-	"strconv"
 	"sync"
 	"time"
 )
@@ -55,221 +54,73 @@ var (
 
 // NewHTTPSniffer creates a new HTTP sniffer with the specified log capacity.
 // The log buffer is pre-allocated to avoid memory growth during operation.
-func NewHTTPSniffer(maxLogs int) *HTTPSniffer {
-	if maxLogs <= 0 {
-		maxLogs = 50
-	}
-	return &HTTPSniffer{
-		reqBuffer: bytes.NewBuffer(make([]byte, 0, 1024)),
-		resBuffer: bytes.NewBuffer(make([]byte, 0, 1024)),
-		logs:      make([]HTTPLogEntry, maxLogs), // Pre-allocate fixed size
-		logIndex:  0,
-		logCount:  0,
-		maxLogs:   maxLogs,
-		enabled:   true,
-	}
-}
+func NewHTTPSniffer(maxLogs int) *HTTPSniffer { _ = "STUB: not implemented"; return nil }
+
+// Pre-allocate fixed size
 
 // SetEnabled enables or disables HTTP sniffing
-func (s *HTTPSniffer) SetEnabled(enabled bool) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.enabled = enabled
-	if !enabled {
-		s.reqBuffer.Reset()
-		s.resBuffer.Reset()
-		s.currentReq = nil
-	}
-}
+func (s *HTTPSniffer) SetEnabled(enabled bool) { _ = "STUB: not implemented"; return }
 
 // IsEnabled returns whether sniffing is enabled
-func (s *HTTPSniffer) IsEnabled() bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.enabled
-}
+func (s *HTTPSniffer) IsEnabled() bool { _ = "STUB: not implemented"; return false }
 
 // SniffRequest analyzes data being sent TO the pod (outgoing request)
 //
 //goland:noinspection DuplicatedCode
-func (s *HTTPSniffer) SniffRequest(data []byte) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (s *HTTPSniffer) SniffRequest(data []byte) { _ = "STUB: not implemented"; return }
 
-	if !s.enabled || len(data) == 0 {
-		return
-	}
+// Append to request buffer
 
-	// Append to request buffer
-	s.reqBuffer.Write(data)
+// Only check first 512 bytes for the request line
 
-	// Only check first 512 bytes for the request line
-	if s.reqBuffer.Len() > 512 {
-		s.reqBuffer.Truncate(512)
-	}
+// Look for end of first line
 
-	bufData := s.reqBuffer.Bytes()
+// Found an HTTP request, track it
 
-	// Look for end of first line
-	idx := bytes.Index(bufData, []byte("\r\n"))
-	if idx < 0 {
-		idx = bytes.Index(bufData, []byte("\n"))
-	}
-
-	if idx > 0 {
-		line := string(bufData[:idx])
-
-		if match := httpRequestRegex.FindStringSubmatch(line); match != nil {
-			// Found an HTTP request, track it
-			s.currentReq = &httpRequest{
-				Method:    match[1],
-				Path:      match[2],
-				StartTime: time.Now(),
-			}
-			s.reqBuffer.Reset()
-		} else if s.reqBuffer.Len() > 256 {
-			// Not looking like HTTP, reset
-			s.reqBuffer.Reset()
-		}
-	}
-}
+// Not looking like HTTP, reset
 
 // SniffResponse analyzes data being received FROM the pod (incoming response)
 //
 //goland:noinspection DuplicatedCode
-func (s *HTTPSniffer) SniffResponse(data []byte) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (s *HTTPSniffer) SniffResponse(data []byte) { _ = "STUB: not implemented"; return }
 
-	if !s.enabled || len(data) == 0 {
-		return
-	}
+// Append to response buffer
 
-	// Append to response buffer
-	s.resBuffer.Write(data)
+// Only check first 512 bytes for the status line
 
-	// Only check first 512 bytes for the status line
-	if s.resBuffer.Len() > 512 {
-		s.resBuffer.Truncate(512)
-	}
+// Look for end of first line
 
-	bufData := s.resBuffer.Bytes()
+// Invalid status code format - shouldn't happen with regex match but handle gracefully
 
-	// Look for end of first line
-	idx := bytes.Index(bufData, []byte("\r\n"))
-	if idx < 0 {
-		idx = bytes.Index(bufData, []byte("\n"))
-	}
+// Try to get content length from headers (best-effort, size=0 if not found or invalid)
 
-	if idx > 0 {
-		line := string(bufData[:idx])
+// On parse error, size remains 0 (unknown size)
 
-		if match := httpResponseRegex.FindStringSubmatch(line); match != nil {
-			statusCode, err := strconv.Atoi(match[1])
-			if err != nil {
-				// Invalid status code format - shouldn't happen with regex match but handle gracefully
-				statusCode = 0
-			}
+// Create log entry
 
-			// Try to get content length from headers (best-effort, size=0 if not found or invalid)
-			var size int64
-			if clMatch := contentLengthRe.FindSubmatch(bufData); clMatch != nil {
-				if parsed, err := strconv.ParseInt(string(clMatch[1]), 10, 64); err == nil {
-					size = parsed
-				}
-				// On parse error, size remains 0 (unknown size)
-			}
+// If we have a pending request, pair them
 
-			// Create log entry
-			entry := HTTPLogEntry{
-				Timestamp:  time.Now(),
-				StatusCode: statusCode,
-				Size:       size,
-			}
-
-			// If we have a pending request, pair them
-			if s.currentReq != nil {
-				entry.Method = s.currentReq.Method
-				entry.Path = s.currentReq.Path
-				entry.Duration = time.Since(s.currentReq.StartTime)
-				s.currentReq = nil
-			}
-
-			s.addLog(entry)
-			s.resBuffer.Reset()
-		} else if s.resBuffer.Len() > 256 {
-			// Not looking like HTTP, reset
-			s.resBuffer.Reset()
-		}
-	}
-}
+// Not looking like HTTP, reset
 
 // addLog adds a log entry to the ring buffer (must be called with lock held).
 // Uses index-based ring buffer to avoid memory leaks from slice retention.
-func (s *HTTPSniffer) addLog(entry HTTPLogEntry) {
-	s.logs[s.logIndex] = entry
-	s.logIndex = (s.logIndex + 1) % s.maxLogs
-	if s.logCount < s.maxLogs {
-		s.logCount++
-	}
-}
+func (s *HTTPSniffer) addLog(entry HTTPLogEntry) { _ = "STUB: not implemented"; return }
 
 // GetLogs returns the most recent log entries in chronological order
-func (s *HTTPSniffer) GetLogs(count int) []HTTPLogEntry {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (s *HTTPSniffer) GetLogs(count int) []HTTPLogEntry { _ = "STUB: not implemented"; return nil }
 
-	if count <= 0 || count > s.logCount {
-		count = s.logCount
-	}
-
-	if count == 0 {
-		return nil
-	}
-
-	result := make([]HTTPLogEntry, count)
-	// Calculate start position for reading 'count' most recent entries
-	// logIndex points to next write position, so most recent is at logIndex-1
-	startIdx := (s.logIndex - count + s.maxLogs) % s.maxLogs
-	for i := 0; i < count; i++ {
-		result[i] = s.logs[(startIdx+i)%s.maxLogs]
-	}
-	return result
-}
+// Calculate start position for reading 'count' most recent entries
+// logIndex points to next write position, so most recent is at logIndex-1
 
 // GetAllLogs returns all log entries in chronological order
-func (s *HTTPSniffer) GetAllLogs() []HTTPLogEntry {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (s *HTTPSniffer) GetAllLogs() []HTTPLogEntry { _ = "STUB: not implemented"; return nil }
 
-	if s.logCount == 0 {
-		return nil
-	}
-
-	result := make([]HTTPLogEntry, s.logCount)
-	// Start from oldest entry
-	startIdx := (s.logIndex - s.logCount + s.maxLogs) % s.maxLogs
-	for i := 0; i < s.logCount; i++ {
-		result[i] = s.logs[(startIdx+i)%s.maxLogs]
-	}
-	return result
-}
+// Start from oldest entry
 
 // ClearLogs removes all log entries
-func (s *HTTPSniffer) ClearLogs() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.logIndex = 0
-	s.logCount = 0
-	// Zero out entries to allow GC of any referenced objects
-	for i := range s.logs {
-		s.logs[i] = HTTPLogEntry{}
-	}
-}
+func (s *HTTPSniffer) ClearLogs() { _ = "STUB: not implemented"; return }
+
+// Zero out entries to allow GC of any referenced objects
 
 // LogCount returns the number of log entries
-func (s *HTTPSniffer) LogCount() int {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.logCount
-}
+func (s *HTTPSniffer) LogCount() int { _ = "STUB: not implemented"; return 0 }

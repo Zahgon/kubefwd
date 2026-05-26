@@ -1,17 +1,13 @@
 package main
 
 import (
-	"bytes"
 	"fmt"
 	"io"
 	"os"
 	"regexp"
-	"strings"
 
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
-	"github.com/txn2/kubefwd/cmd/kubefwd/mcp"
-	"github.com/txn2/kubefwd/cmd/kubefwd/services"
 	"k8s.io/klog/v2"
 )
 
@@ -40,35 +36,17 @@ type KlogWriter struct{}
 // throttleRegex matches k8s client-side throttling messages
 var throttleRegex = regexp.MustCompile(`Waited for ([\d.]+)s due to client-side throttling`)
 
-func (w *KlogWriter) Write(p []byte) (n int, err error) {
-	msg := strings.TrimSpace(string(p))
+func (w *KlogWriter) Write(p []byte) (n int, err error) { _ = "STUB: not implemented"; return 0, nil }
 
-	// Skip empty lines and trace detail lines
-	if msg == "" || strings.HasPrefix(msg, "Trace[") {
-		return len(p), nil
-	}
+// Skip empty lines and trace detail lines
 
-	// Extract and reformat throttling messages
-	if matches := throttleRegex.FindStringSubmatch(msg); len(matches) > 1 {
-		log.Warnf("K8s API throttled: waited %ss", matches[1])
-		return len(p), nil
-	}
+// Extract and reformat throttling messages
 
-	// Skip trace headers and request noise
-	if strings.Contains(msg, "trace.go:") || strings.Contains(msg, "request.go:") {
-		return len(p), nil
-	}
+// Skip trace headers and request noise
 
-	// Skip generic "lost connection" messages (lack useful context)
-	if strings.Contains(msg, "lost connection to pod") {
-		return len(p), nil
-	}
+// Skip generic "lost connection" messages (lack useful context)
 
-	// Log any other unexpected klog messages at debug level
-	log.Debugf("k8s: %s", msg)
-
-	return len(p), nil
-}
+// Log any other unexpected klog messages at debug level
 
 func init() {
 	// Redirect k8s client-go klog output through our formatter
@@ -89,86 +67,29 @@ func init() {
 	}
 }
 
-func newRootCmd() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "kubefwd",
-		Short: "Expose Kubernetes services for local development.",
-		Example: `  sudo kubefwd                      # Idle mode (API enabled, no namespaces)
-  sudo kubefwd --tui                # Idle mode with TUI
-  sudo kubefwd -n myapp             # Forward services from 'myapp' namespace
-  sudo kubefwd -n ns1 -n ns2        # Forward from multiple namespaces
-  sudo kubefwd -A                   # Forward from all namespaces
-  sudo kubefwd -n myapp -l app=web  # Filter by label selector
-  kubefwd mcp                       # Start MCP server for AI integration
-  kubefwd version                   # Show version`,
+func newRootCmd() *cobra.Command { _ = "STUB: not implemented"; return nil }
 
-		Long: globalUsage,
-	}
+// Pass version to services package for TUI header
 
-	versionCmd := &cobra.Command{
-		Use:   "version",
-		Short: "Print the version of Kubefwd",
-		Example: " kubefwd version\n" +
-			" kubefwd version quiet\n",
-		Long: ``,
-		Run: func(_ *cobra.Command, _ []string) {
-			fmt.Printf("Kubefwd version: %s\nhttps://kubefwd.com\n", Version)
-		},
-	}
-
-	// Pass version to services package for TUI header
-	services.Version = Version
-
-	// Pass version to mcp package
-	mcp.Version = Version
-
-	cmd.AddCommand(versionCmd, services.Cmd, mcp.Cmd)
-
-	return cmd
-}
+// Pass version to mcp package
 
 type LogOutputSplitter struct{}
 
 func (splitter *LogOutputSplitter) Write(p []byte) (n int, err error) {
-	if bytes.Contains(p, []byte("level=error")) || bytes.Contains(p, []byte("level=warn")) {
-		return os.Stderr.Write(p)
-	}
-	return os.Stdout.Write(p)
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
 // isTUIMode checks if --tui flag is present in args
-func isTUIMode() bool {
-	for _, arg := range os.Args {
-		if arg == "--tui" {
-			return true
-		}
-	}
-	return false
-}
+func isTUIMode() bool { _ = "STUB: not implemented"; return false }
 
 // isMCPMode checks if running the mcp subcommand
-func isMCPMode() bool {
-	for _, arg := range os.Args[1:] {
-		if arg == "mcp" {
-			return true
-		}
-		// Stop at first non-flag argument
-		if !strings.HasPrefix(arg, "-") {
-			break
-		}
-	}
-	return false
-}
+func isMCPMode() bool { _ = "STUB: not implemented"; return false }
+
+// Stop at first non-flag argument
 
 // isKnownSubcommand checks if arg is a known subcommand
-func isKnownSubcommand(arg string) bool {
-	knownCommands := map[string]bool{
-		"services": true, "svcs": true, "svc": true,
-		"version": true, "mcp": true,
-		"help": true, "completion": true, "__complete": true,
-	}
-	return knownCommands[arg]
-}
+func isKnownSubcommand(arg string) bool { _ = "STUB: not implemented"; return false }
 
 func main() {
 	log.SetFormatter(&log.TextFormatter{

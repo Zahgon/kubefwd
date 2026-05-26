@@ -31,68 +31,31 @@ type MockInterfaceManager struct {
 }
 
 // NewMockInterfaceManager creates a new mock starting at 127.1.27.1
-func NewMockInterfaceManager() *MockInterfaceManager {
-	return &MockInterfaceManager{
-		AllocatedIPs: make(map[string]net.IP),
-		ipCounter:    1,
-	}
-}
+func NewMockInterfaceManager() *MockInterfaceManager { _ = "STUB: not implemented"; return nil }
 
 // ReadyInterface implements InterfaceManager.
 // It allocates unique IPs per service and tracks all calls.
 func (m *MockInterfaceManager) ReadyInterface(opts fwdip.ForwardIPOpts) (net.IP, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
-	m.ReadyInterfaceCalls = append(m.ReadyInterfaceCalls, opts)
-
-	if m.ReadyInterfaceErr != nil {
-		return nil, m.ReadyInterfaceErr
-	}
-
-	// Return consistent IP for same service
-	key := opts.ServiceName + "." + opts.Namespace
-	if ip, exists := m.AllocatedIPs[key]; exists {
-		return ip, nil
-	}
-
-	// Allocate new IP
-	ip := net.IPv4(127, 1, 27, byte(m.ipCounter))
-	m.ipCounter++
-	m.AllocatedIPs[key] = ip
-
-	return ip, nil
+	_ = "STUB: not implemented"
+	return *new(net.IP), nil
 }
+
+// Return consistent IP for same service
+
+// Allocate new IP
 
 // RemoveInterfaceAlias implements InterfaceManager.
 // It tracks all calls without performing any system operations.
-func (m *MockInterfaceManager) RemoveInterfaceAlias(ip net.IP) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.RemoveInterfaceAliasCalls = append(m.RemoveInterfaceAliasCalls, ip)
-}
+func (m *MockInterfaceManager) RemoveInterfaceAlias(ip net.IP) { _ = "STUB: not implemented"; return }
 
 // GetReadyInterfaceCallCount returns the number of ReadyInterface calls
 func (m *MockInterfaceManager) GetReadyInterfaceCallCount() int {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return len(m.ReadyInterfaceCalls)
+	_ = "STUB: not implemented"
+	return 0
 }
 
 // GetRemoveAliasCallCount returns the number of RemoveInterfaceAlias calls
-func (m *MockInterfaceManager) GetRemoveAliasCallCount() int {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return len(m.RemoveInterfaceAliasCalls)
-}
+func (m *MockInterfaceManager) GetRemoveAliasCallCount() int { _ = "STUB: not implemented"; return 0 }
 
 // Reset clears all recorded calls and allocated IPs
-func (m *MockInterfaceManager) Reset() {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.ReadyInterfaceCalls = nil
-	m.RemoveInterfaceAliasCalls = nil
-	m.AllocatedIPs = make(map[string]net.IP)
-	m.ipCounter = 1
-	m.ReadyInterfaceErr = nil
-}
+func (m *MockInterfaceManager) Reset() { _ = "STUB: not implemented"; return }

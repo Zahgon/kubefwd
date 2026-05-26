@@ -1,10 +1,5 @@
 package fwdpub
 
-import (
-	"fmt"
-	"strings"
-)
-
 type Publisher struct {
 	Output        bool
 	PublisherName string
@@ -12,17 +7,9 @@ type Publisher struct {
 }
 
 func (p *Publisher) MakeProducer(producer string) Publisher {
-	p.ProducerName = producer
-	return *p
+	_ = "STUB: not implemented"
+	return *new(Publisher)
 }
 
 // Write
-func (p *Publisher) Write(b []byte) (int, error) {
-	outputString := string(b)
-	outputString = strings.TrimSuffix(outputString, "\n")
-
-	if p.Output {
-		fmt.Printf("Out: %s, %s, %s\n", p.PublisherName, p.ProducerName, outputString)
-	}
-	return 0, nil
-}
+func (p *Publisher) Write(b []byte) (int, error) { _ = "STUB: not implemented"; return 0, nil }

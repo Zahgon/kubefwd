@@ -30,22 +30,10 @@ var managerMu sync.RWMutex
 var manager InterfaceManager = &defaultInterfaceManager{}
 
 // getManager returns the current InterfaceManager in a thread-safe manner.
-func getManager() InterfaceManager {
-	managerMu.RLock()
-	defer managerMu.RUnlock()
-	return manager
-}
+func getManager() InterfaceManager { _ = "STUB: not implemented"; return *new(InterfaceManager) }
 
 // SetManager replaces the current InterfaceManager (for testing).
-func SetManager(m InterfaceManager) {
-	managerMu.Lock()
-	defer managerMu.Unlock()
-	manager = m
-}
+func SetManager(m InterfaceManager) { _ = "STUB: not implemented"; return }
 
 // ResetManager restores the default InterfaceManager.
-func ResetManager() {
-	managerMu.Lock()
-	defer managerMu.Unlock()
-	manager = &defaultInterfaceManager{}
-}
+func ResetManager() { _ = "STUB: not implemented"; return }

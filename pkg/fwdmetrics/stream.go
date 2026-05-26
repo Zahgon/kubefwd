@@ -1,10 +1,8 @@
 package fwdmetrics
 
 import (
-	"fmt"
 	"net/http"
 
-	log "github.com/sirupsen/logrus"
 	"k8s.io/streaming/pkg/httpstream"
 )
 
@@ -24,76 +22,40 @@ var _ httpstream.Stream = (*MetricsStream)(nil)
 
 // NewMetricsStream wraps a stream with metrics tracking
 func NewMetricsStream(stream httpstream.Stream, metrics *PortForwardMetrics) *MetricsStream {
-	return &MetricsStream{
-		stream:  stream,
-		metrics: metrics,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Read reads data from the stream and tracks bytes received
 func (ms *MetricsStream) Read(p []byte) (n int, err error) {
+	_ = "STUB: not implemented"
 	// Panic recovery to prevent metrics/sniffing issues from crashing the stream
-	defer func() {
-		if r := recover(); r != nil {
-			log.Errorf("MetricsStream Read panic recovered: %v", r)
-			// If we panicked after reading, return what we read with an error
-			if n == 0 {
-				err = fmt.Errorf("metrics stream panic: %v", r)
-			}
-		}
-	}()
-
-	n, err = ms.stream.Read(p)
-	if n > 0 && ms.metrics != nil {
-		ms.metrics.AddBytesIn(uint64(n))
-		// Sniff for HTTP responses (data from pod)
-		if sniffer := ms.metrics.GetHTTPSniffer(); sniffer != nil {
-			sniffer.SniffResponse(p[:n])
-		}
-	}
-	return n, err
+	return 0, nil
 }
+
+// If we panicked after reading, return what we read with an error
+
+// Sniff for HTTP responses (data from pod)
 
 // Write writes data to the stream and tracks bytes sent
 func (ms *MetricsStream) Write(p []byte) (n int, err error) {
+	_ = "STUB: not implemented"
 	// Panic recovery to prevent metrics/sniffing issues from crashing the stream
-	defer func() {
-		if r := recover(); r != nil {
-			log.Errorf("MetricsStream Write panic recovered: %v", r)
-			// If we panicked after writing, return what we wrote with an error
-			if n == 0 {
-				err = fmt.Errorf("metrics stream panic: %v", r)
-			}
-		}
-	}()
-
-	n, err = ms.stream.Write(p)
-	if n > 0 && ms.metrics != nil {
-		ms.metrics.AddBytesOut(uint64(n))
-		// Sniff for HTTP requests (data to pod)
-		if sniffer := ms.metrics.GetHTTPSniffer(); sniffer != nil {
-			sniffer.SniffRequest(p[:n])
-		}
-	}
-	return n, err
+	return 0, nil
 }
+
+// If we panicked after writing, return what we wrote with an error
+
+// Sniff for HTTP requests (data to pod)
 
 // Close closes the stream
-func (ms *MetricsStream) Close() error {
-	return ms.stream.Close()
-}
+func (ms *MetricsStream) Close() error { _ = "STUB: not implemented"; return nil }
 
 // Reset closes both directions of the stream
-func (ms *MetricsStream) Reset() error {
-	return ms.stream.Reset()
-}
+func (ms *MetricsStream) Reset() error { _ = "STUB: not implemented"; return nil }
 
 // Headers returns the headers used to create the stream
-func (ms *MetricsStream) Headers() http.Header {
-	return ms.stream.Headers()
-}
+func (ms *MetricsStream) Headers() http.Header { _ = "STUB: not implemented"; return *new(http.Header) }
 
 // Identifier returns the stream's ID
-func (ms *MetricsStream) Identifier() uint32 {
-	return ms.stream.Identifier()
-}
+func (ms *MetricsStream) Identifier() uint32 { _ = "STUB: not implemented"; return 0 }

@@ -24,166 +24,55 @@ var globalRegistry *Registry
 var registryOnce sync.Once
 
 // GetRegistry returns the singleton metrics registry
-func GetRegistry() *Registry {
-	registryOnce.Do(func() {
-		globalRegistry = &Registry{
-			services: make(map[string]*ServiceMetrics),
-			stopCh:   make(chan struct{}),
-		}
-	})
-	return globalRegistry
-}
+func GetRegistry() *Registry { _ = "STUB: not implemented"; return nil }
 
 // Start begins the sampling ticker for rate calculation
-func (r *Registry) Start() {
-	r.mu.Lock()
-	if r.started {
-		r.mu.Unlock()
-		return
-	}
-	r.started = true
-	r.mu.Unlock()
-
-	r.ticker = time.NewTicker(1 * time.Second)
-	r.wg.Add(1)
-	go func() {
-		defer r.wg.Done()
-		for {
-			select {
-			case <-r.ticker.C:
-				r.takeSample()
-			case <-r.stopCh:
-				r.ticker.Stop()
-				return
-			}
-		}
-	}()
-}
+func (r *Registry) Start() { _ = "STUB: not implemented"; return }
 
 // takeSample records current counters for all port forwards
-func (r *Registry) takeSample() {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-
-	for _, svc := range r.services {
-		svc.mu.RLock()
-		for _, pf := range svc.PortForwards {
-			pf.RecordSample()
-		}
-		svc.mu.RUnlock()
-	}
-}
+func (r *Registry) takeSample() { _ = "STUB: not implemented"; return }
 
 // Stop shuts down the metrics registry and waits for the sampling goroutine to exit
-func (r *Registry) Stop() {
-	r.mu.Lock()
-	if !r.started {
-		r.mu.Unlock()
-		return
-	}
-	close(r.stopCh)
-	r.started = false
-	r.mu.Unlock()
+func (r *Registry) Stop() { _ = "STUB: not implemented"; return }
 
-	// Wait for the sampling goroutine to exit
-	r.wg.Wait()
-}
+// Wait for the sampling goroutine to exit
 
 // RegisterService adds a service to the registry
-func (r *Registry) RegisterService(svc *ServiceMetrics) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	r.services[svc.Key()] = svc
-}
+func (r *Registry) RegisterService(svc *ServiceMetrics) { _ = "STUB: not implemented"; return }
 
 // UnregisterService removes a service from the registry
-func (r *Registry) UnregisterService(key string) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	delete(r.services, key)
-}
+func (r *Registry) UnregisterService(key string) { _ = "STUB: not implemented"; return }
 
 // GetService returns a service by key
-func (r *Registry) GetService(key string) *ServiceMetrics {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	return r.services[key]
-}
+func (r *Registry) GetService(key string) *ServiceMetrics { _ = "STUB: not implemented"; return nil }
 
 // RegisterPortForward adds a port forward to its parent service
 func (r *Registry) RegisterPortForward(serviceKey string, pf *PortForwardMetrics) {
-	r.mu.Lock()
-	svc, ok := r.services[serviceKey]
-	if !ok {
-		// Create service if it doesn't exist
-		svc = NewServiceMetrics(pf.ServiceName, pf.Namespace, pf.Context)
-		r.services[svc.Key()] = svc
-	}
-	r.mu.Unlock()
-
-	svc.AddPortForward(pf)
+	_ = "STUB: not implemented"
+	return
 }
+
+// Create service if it doesn't exist
 
 // UnregisterPortForward removes a port forward from its parent service
 func (r *Registry) UnregisterPortForward(serviceKey, podName, localPort string) {
-	r.mu.Lock()
-	svc, ok := r.services[serviceKey]
-	if !ok {
-		r.mu.Unlock()
-		return
-	}
-
-	svc.RemovePortForward(podName, localPort)
-
-	// Remove service if no port forwards left
-	if svc.Count() == 0 {
-		delete(r.services, serviceKey)
-	}
-	r.mu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
+
+// Remove service if no port forwards left
 
 // GetAllServices returns all registered services
-func (r *Registry) GetAllServices() []*ServiceMetrics {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-
-	result := make([]*ServiceMetrics, 0, len(r.services))
-	for _, svc := range r.services {
-		result = append(result, svc)
-	}
-	return result
-}
+func (r *Registry) GetAllServices() []*ServiceMetrics { _ = "STUB: not implemented"; return nil }
 
 // ServiceCount returns the number of registered services
-func (r *Registry) ServiceCount() int {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	return len(r.services)
-}
+func (r *Registry) ServiceCount() int { _ = "STUB: not implemented"; return 0 }
 
 // PortForwardCount returns the total number of port forwards across all services
-func (r *Registry) PortForwardCount() int {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-
-	count := 0
-	for _, svc := range r.services {
-		count += svc.Count()
-	}
-	return count
-}
+func (r *Registry) PortForwardCount() int { _ = "STUB: not implemented"; return 0 }
 
 // GetTotals returns aggregated totals across all services
 func (r *Registry) GetTotals() (bytesIn, bytesOut uint64, rateIn, rateOut float64) {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-
-	for _, svc := range r.services {
-		bi, bo, ri, ro := svc.GetTotals()
-		bytesIn += bi
-		bytesOut += bo
-		rateIn += ri
-		rateOut += ro
-	}
-	return
+	_ = "STUB: not implemented"
+	return 0, 0, 0, 0
 }

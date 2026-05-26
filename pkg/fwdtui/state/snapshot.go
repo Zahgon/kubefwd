@@ -16,22 +16,7 @@ const (
 )
 
 // String returns a string representation of the status
-func (s ForwardStatus) String() string {
-	switch s {
-	case StatusPending:
-		return "Pending"
-	case StatusConnecting:
-		return "Connecting"
-	case StatusActive:
-		return "Active"
-	case StatusError:
-		return "Error"
-	case StatusStopping:
-		return "Stopping"
-	default:
-		return "Unknown"
-	}
-}
+func (s ForwardStatus) String() string { _ = "STUB: not implemented"; return "" }
 
 // ForwardSnapshot represents an immutable snapshot of a port forward for TUI rendering
 type ForwardSnapshot struct {
@@ -72,23 +57,10 @@ type ForwardSnapshot struct {
 }
 
 // PrimaryHostname returns the shortest hostname or service name if no hostnames
-func (f *ForwardSnapshot) PrimaryHostname() string {
-	if len(f.Hostnames) == 0 {
-		return f.ServiceName
-	}
-	shortest := f.Hostnames[0]
-	for _, h := range f.Hostnames[1:] {
-		if len(h) < len(shortest) {
-			shortest = h
-		}
-	}
-	return shortest
-}
+func (f *ForwardSnapshot) PrimaryHostname() string { _ = "STUB: not implemented"; return "" }
 
 // LocalAddress returns the local IP:Port string
-func (f *ForwardSnapshot) LocalAddress() string {
-	return f.LocalIP + ":" + f.LocalPort
-}
+func (f *ForwardSnapshot) LocalAddress() string { _ = "STUB: not implemented"; return "" }
 
 // ServiceSnapshot aggregates all port forwards for a service
 type ServiceSnapshot struct {

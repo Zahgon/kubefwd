@@ -2,8 +2,6 @@ package handlers
 
 import (
 	_ "embed"
-	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -17,11 +15,7 @@ type DocsHandler struct {
 }
 
 // NewDocsHandler creates a new DocsHandler with the kubefwd version
-func NewDocsHandler(version string) *DocsHandler {
-	return &DocsHandler{
-		version: version,
-	}
-}
+func NewDocsHandler(version string) *DocsHandler { _ = "STUB: not implemented"; return nil }
 
 // redocHTML is the HTML template for Redoc documentation
 const redocHTML = `<!DOCTYPE html>
@@ -64,18 +58,11 @@ const redocHTML = `<!DOCTYPE html>
 </html>`
 
 // Docs serves the Redoc documentation HTML page
-func (h *DocsHandler) Docs(c *gin.Context) {
-	c.Header("Content-Type", "text/html; charset=utf-8")
-	c.String(http.StatusOK, redocHTML)
-}
+func (h *DocsHandler) Docs(c *gin.Context) { _ = "STUB: not implemented"; return }
 
 // OpenAPISpec serves the OpenAPI specification YAML file with the actual version
 func (h *DocsHandler) OpenAPISpec(c *gin.Context) {
+	_ = "STUB: not implemented"
 	// Replace the placeholder version with the actual kubefwd version
-	spec := string(openapiSpec)
-	spec = strings.Replace(spec, `version: "0.0.0"`, `version: "`+h.version+`"`, 1)
-
-	c.Header("Content-Type", "application/x-yaml")
-	c.Header("Access-Control-Allow-Origin", "*")
-	c.Data(http.StatusOK, "application/x-yaml", []byte(spec))
+	return
 }

@@ -1,11 +1,6 @@
 package handlers
 
 import (
-	"fmt"
-	"net/http"
-	"strings"
-	"time"
-
 	"github.com/gin-gonic/gin"
 	"github.com/txn2/kubefwd/pkg/fwdapi/types"
 	"github.com/txn2/kubefwd/pkg/fwdtui/state"
@@ -20,11 +15,8 @@ type AnalyzeHandler struct {
 
 // NewAnalyzeHandler creates a new analyze handler
 func NewAnalyzeHandler(stateReader types.StateReader, diagnostics types.DiagnosticsProvider, getManagerInfo func() types.ManagerInfo) *AnalyzeHandler {
-	return &AnalyzeHandler{
-		stateReader:    stateReader,
-		diagnostics:    diagnostics,
-		getManagerInfo: getManagerInfo,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // StatusResponse is a quick AI-friendly status
@@ -37,61 +29,7 @@ type StatusResponse struct {
 
 // Status returns a quick status for AI consumption
 // GET /v1/status
-func (h *AnalyzeHandler) Status(c *gin.Context) {
-	if h.stateReader == nil {
-		c.JSON(http.StatusServiceUnavailable, types.Response{
-			Success: false,
-			Error: &types.ErrorInfo{
-				Code:    "NOT_READY",
-				Message: "State reader not available",
-			},
-		})
-		return
-	}
-
-	summary := h.stateReader.GetSummary()
-
-	status := "ok"
-	var message string
-
-	switch {
-	case summary.ErrorCount == 0 && summary.ActiveServices > 0:
-		message = fmt.Sprintf("All %d services healthy, %d active forwards",
-			summary.ActiveServices, summary.ActiveForwards)
-	case summary.ErrorCount > 0 && summary.ActiveServices > summary.ErrorCount:
-		status = "issues"
-		message = fmt.Sprintf("%d of %d services have issues, %d errors",
-			summary.ErrorCount, summary.TotalServices, summary.ErrorCount)
-	case summary.ErrorCount > 0:
-		status = "error"
-		message = fmt.Sprintf("%d services with errors, only %d active",
-			summary.ErrorCount, summary.ActiveServices)
-	default:
-		message = "No services currently forwarded"
-	}
-
-	uptime := ""
-	if h.getManagerInfo != nil {
-		if mgr := h.getManagerInfo(); mgr != nil {
-			uptime = mgr.Uptime().Round(time.Second).String()
-		}
-	}
-
-	response := StatusResponse{
-		Status:     status,
-		Message:    message,
-		ErrorCount: summary.ErrorCount,
-		Uptime:     uptime,
-	}
-
-	c.JSON(http.StatusOK, types.Response{
-		Success: true,
-		Data:    response,
-		Meta: &types.MetaInfo{
-			Timestamp: time.Now(),
-		},
-	})
-}
+func (h *AnalyzeHandler) Status(c *gin.Context) { _ = "STUB: not implemented"; return }
 
 // AnalysisResponse provides full analysis for AI
 type AnalysisResponse struct {
@@ -149,216 +87,37 @@ type errorClassification struct {
 
 // classifyError classifies an error message into type and severity
 func classifyError(errMsg string) errorClassification {
-	errLower := strings.ToLower(errMsg)
-	switch {
-	case strings.Contains(errLower, "connection refused"):
-		return errorClassification{"connection_refused", "high"}
-	case strings.Contains(errLower, "timeout"):
-		return errorClassification{"timeout", "high"}
-	case strings.Contains(errLower, "not found"):
-		return errorClassification{"pod_not_found", "critical"}
-	case strings.Contains(errLower, "broken pipe"):
-		return errorClassification{"broken_pipe", "high"}
-	default:
-		return errorClassification{"unknown", "high"}
-	}
+	_ = "STUB: not implemented"
+	return *new(errorClassification)
 }
 
 // buildIssues collects issues from services
 func (h *AnalyzeHandler) buildIssues(services []state.ServiceSnapshot) ([]Issue, []string, map[string]int) {
-	var issues []Issue
-	var erroredServiceKeys []string
-	errorTypes := make(map[string]int)
-
-	for _, svc := range services {
-		if svc.ErrorCount == 0 {
-			continue
-		}
-		erroredServiceKeys = append(erroredServiceKeys, svc.Key)
-		for _, fwd := range svc.PortForwards {
-			if fwd.Error == "" {
-				continue
-			}
-			class := classifyError(fwd.Error)
-			errorTypes[class.errorType]++
-			issues = append(issues, Issue{
-				Severity:   class.severity,
-				Component:  "forward",
-				ServiceKey: svc.Key,
-				PodName:    fwd.PodName,
-				Message:    fwd.Error,
-				ErrorType:  class.errorType,
-			})
-		}
-	}
-	return issues, erroredServiceKeys, errorTypes
+	_ = "STUB: not implemented"
+	return nil, nil, nil
 }
 
 // buildRecommendations generates recommendations based on error analysis
 func buildRecommendations(erroredCount int, errorTypes map[string]int, noTraffic bool) []Recommendation {
-	var recs []Recommendation
-
-	if erroredCount > 3 {
-		recs = append(recs, Recommendation{
-			Priority: "high",
-			Category: "reliability",
-			Message:  fmt.Sprintf("Multiple services (%d) have errors. Consider using reconnect_all to attempt bulk recovery.", erroredCount),
-		})
-	}
-	if errorTypes["pod_not_found"] > 0 {
-		recs = append(recs, Recommendation{
-			Priority: "high",
-			Category: "reliability",
-			Message:  "Some pods are missing. Use sync to rediscover pods or check if deployments are healthy.",
-		})
-	}
-	if errorTypes["connection_refused"] > 0 {
-		recs = append(recs, Recommendation{
-			Priority: "medium",
-			Category: "reliability",
-			Message:  "Connection refused errors indicate pods may not be ready. Check readiness probes and pod logs.",
-		})
-	}
-	if errorTypes["timeout"] > 0 {
-		recs = append(recs, Recommendation{
-			Priority: "medium",
-			Category: "configuration",
-			Message:  "Timeout errors may indicate network policies blocking traffic. Review network policies.",
-		})
-	}
-	if noTraffic {
-		recs = append(recs, Recommendation{
-			Priority: "low",
-			Category: "performance",
-			Message:  "No traffic detected. Verify applications are sending requests through forwarded services.",
-		})
-	}
-	return recs
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // buildActions generates suggested actions based on issues
 func buildActions(erroredServiceKeys []string, issues []Issue) []ActionSuggestion {
-	var actions []ActionSuggestion
-
-	if len(erroredServiceKeys) > 5 {
-		actions = append(actions, ActionSuggestion{
-			Action:   "reconnect_all",
-			Target:   "all",
-			Reason:   fmt.Sprintf("Bulk reconnect %d errored services", len(erroredServiceKeys)),
-			Endpoint: "/v1/services/reconnect",
-			Method:   "POST",
-		})
-	} else {
-		for _, key := range erroredServiceKeys {
-			actions = append(actions, ActionSuggestion{
-				Action:   "reconnect",
-				Target:   key,
-				Reason:   "Service has errors, attempt reconnection",
-				Endpoint: fmt.Sprintf("/v1/services/%s/reconnect", key),
-				Method:   "POST",
-			})
-		}
-	}
-
-	for _, issue := range issues {
-		if issue.ErrorType == "pod_not_found" {
-			actions = append(actions, ActionSuggestion{
-				Action:   "sync",
-				Target:   issue.ServiceKey,
-				Reason:   "Pod not found, sync to rediscover pods",
-				Endpoint: fmt.Sprintf("/v1/services/%s/sync", issue.ServiceKey),
-				Method:   "POST",
-			})
-			break
-		}
-	}
-
-	if len(actions) > 10 {
-		return actions[:10]
-	}
-	return actions
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // determineStatus returns the overall health status
-func determineStatus(summary state.SummaryStats) string {
-	if summary.ErrorCount == 0 {
-		return "healthy"
-	}
-	if summary.ErrorCount > summary.ActiveServices {
-		return "unhealthy"
-	}
-	return "degraded"
-}
+func determineStatus(summary state.SummaryStats) string { _ = "STUB: not implemented"; return "" }
 
 // buildSummaryMessage creates a human-readable summary
-func buildSummaryMessage(summary state.SummaryStats) string {
-	var parts []string
-	if summary.ActiveServices > 0 {
-		parts = append(parts, fmt.Sprintf("%d active services", summary.ActiveServices))
-	}
-	if summary.ErrorCount > 0 {
-		parts = append(parts, fmt.Sprintf("%d errors", summary.ErrorCount))
-	}
-	if len(parts) == 0 {
-		return "No services currently forwarded"
-	}
-	return strings.Join(parts, ", ")
-}
+func buildSummaryMessage(summary state.SummaryStats) string { _ = "STUB: not implemented"; return "" }
 
 // getUptime retrieves the uptime string from manager info
-func (h *AnalyzeHandler) getUptime() string {
-	if h.getManagerInfo == nil {
-		return ""
-	}
-	if mgr := h.getManagerInfo(); mgr != nil {
-		return mgr.Uptime().Round(time.Second).String()
-	}
-	return ""
-}
+func (h *AnalyzeHandler) getUptime() string { _ = "STUB: not implemented"; return "" }
 
 // Analyze returns full analysis for AI consumption
 // GET /v1/analyze
-func (h *AnalyzeHandler) Analyze(c *gin.Context) {
-	if h.stateReader == nil {
-		c.JSON(http.StatusServiceUnavailable, types.Response{
-			Success: false,
-			Error: &types.ErrorInfo{
-				Code:    "NOT_READY",
-				Message: "State reader not available",
-			},
-		})
-		return
-	}
-
-	summary := h.stateReader.GetSummary()
-	services := h.stateReader.GetServices()
-
-	issues, erroredServiceKeys, errorTypes := h.buildIssues(services)
-	noTraffic := summary.TotalBytesIn == 0 && summary.TotalBytesOut == 0 && summary.ActiveForwards > 0
-
-	response := AnalysisResponse{
-		Status:           determineStatus(summary),
-		Summary:          buildSummaryMessage(summary),
-		Issues:           issues,
-		Recommendations:  buildRecommendations(len(erroredServiceKeys), errorTypes, noTraffic),
-		SuggestedActions: buildActions(erroredServiceKeys, issues),
-		Stats: AnalysisStats{
-			TotalServices:   summary.TotalServices,
-			ActiveServices:  summary.ActiveServices,
-			ErroredServices: len(erroredServiceKeys),
-			TotalForwards:   summary.TotalForwards,
-			ActiveForwards:  summary.ActiveForwards,
-			TotalBytesIn:    summary.TotalBytesIn,
-			TotalBytesOut:   summary.TotalBytesOut,
-			Uptime:          h.getUptime(),
-		},
-	}
-
-	c.JSON(http.StatusOK, types.Response{
-		Success: true,
-		Data:    response,
-		Meta: &types.MetaInfo{
-			Timestamp: time.Now(),
-		},
-	})
-}
+func (h *AnalyzeHandler) Analyze(c *gin.Context) { _ = "STUB: not implemented"; return }

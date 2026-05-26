@@ -18,10 +18,10 @@ var Checker RootChecker = &defaultRootChecker{}
 
 // SetChecker replaces the current RootChecker (for testing).
 func SetChecker(c RootChecker) {
-	Checker = c
+	_ = "STUB: not implemented"
+
+	// ResetChecker restores the default RootChecker.
+	return
 }
 
-// ResetChecker restores the default RootChecker.
-func ResetChecker() {
-	Checker = &defaultRootChecker{}
-}
+func ResetChecker() { _ = "STUB: not implemented"; return }

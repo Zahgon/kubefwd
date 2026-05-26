@@ -29,34 +29,7 @@ const (
 )
 
 // String returns a string representation of the event type
-func (e EventType) String() string {
-	switch e {
-	case ServiceAdded:
-		return "ServiceAdded"
-	case ServiceRemoved:
-		return "ServiceRemoved"
-	case ServiceUpdated:
-		return "ServiceUpdated"
-	case PodAdded:
-		return "PodAdded"
-	case PodRemoved:
-		return "PodRemoved"
-	case PodStatusChanged:
-		return "PodStatusChanged"
-	case BandwidthUpdate:
-		return "BandwidthUpdate"
-	case LogMessage:
-		return "LogMessage"
-	case ShutdownStarted:
-		return "ShutdownStarted"
-	case ShutdownComplete:
-		return "ShutdownComplete"
-	case NamespaceRemoved:
-		return "NamespaceRemoved"
-	default:
-		return "Unknown"
-	}
-}
+func (e EventType) String() string { _ = "STUB: not implemented"; return "" }
 
 // Event represents a TUI event with all relevant data
 type Event struct {
@@ -99,40 +72,21 @@ type Event struct {
 
 // NewServiceEvent creates a new service-related event
 func NewServiceEvent(eventType EventType, service, namespace, context string) Event {
-	return Event{
-		Type:       eventType,
-		Timestamp:  time.Now(),
-		ServiceKey: service + "." + namespace + "." + context,
-		Service:    service,
-		Namespace:  namespace,
-		Context:    context,
-	}
+	_ = "STUB: not implemented"
+	return *new(Event)
 }
 
 // NewPodEvent creates a new pod-related event
 // registryKey is the actual service key used in the registry (service.namespace.context)
 // which may differ from the ServiceKey for headless services where service includes pod name
 func NewPodEvent(eventType EventType, service, namespace, context, podName, registryKey string) Event {
-	return Event{
-		Type:        eventType,
-		Timestamp:   time.Now(),
-		ServiceKey:  service + "." + namespace + "." + context,
-		RegistryKey: registryKey,
-		Service:     service,
-		Namespace:   namespace,
-		Context:     context,
-		PodKey:      podName,
-		PodName:     podName,
-	}
+	_ = "STUB: not implemented"
+	return *new(Event)
 }
 
 // NewNamespaceRemovedEvent creates a new namespace removal event
 // This event signals that all services in the given namespace/context should be removed
 func NewNamespaceRemovedEvent(namespace, context string) Event {
-	return Event{
-		Type:      NamespaceRemoved,
-		Timestamp: time.Now(),
-		Namespace: namespace,
-		Context:   context,
-	}
+	_ = "STUB: not implemented"
+	return *new(Event)
 }

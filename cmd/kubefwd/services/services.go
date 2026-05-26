@@ -2,35 +2,19 @@ package services
 
 import (
 	"context"
-	"fmt"
 	"io"
-	"os"
-	"os/signal"
-	"runtime"
-	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/txn2/kubefwd/pkg/fwdapi"
-	"github.com/txn2/kubefwd/pkg/fwdapi/types"
 	"github.com/txn2/kubefwd/pkg/fwdcfg"
-	"github.com/txn2/kubefwd/pkg/fwdhost"
-	"github.com/txn2/kubefwd/pkg/fwdmetrics"
 	"github.com/txn2/kubefwd/pkg/fwdns"
 	"github.com/txn2/kubefwd/pkg/fwdport"
-	"github.com/txn2/kubefwd/pkg/fwdsvcregistry"
 	"github.com/txn2/kubefwd/pkg/fwdtui"
-	"github.com/txn2/kubefwd/pkg/fwdtui/events"
-	"github.com/txn2/kubefwd/pkg/fwdtui/state"
-	"github.com/txn2/kubefwd/pkg/fwdtui/styles"
-	"github.com/txn2/kubefwd/pkg/utils"
 	"github.com/txn2/txeh"
 
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
-	authorizationv1 "k8s.io/api/authorization/v1"
-	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	utilRuntime "k8s.io/apimachinery/pkg/util/runtime"
 	"k8s.io/client-go/kubernetes"
@@ -62,12 +46,7 @@ var themeOverride string
 var Version string
 
 // defaultHostsPath returns the OS-appropriate hosts file path
-func defaultHostsPath() string {
-	if runtime.GOOS == "windows" {
-		return `C:\Windows\System32\drivers\etc\hosts`
-	}
-	return "/etc/hosts"
-}
+func defaultHostsPath() string { _ = "STUB: not implemented"; return "" }
 
 func init() {
 	// override error output from k8s.io/apimachinery/pkg/util/runtime
@@ -126,223 +105,55 @@ Idle Mode:
 
 // setAllNamespace Form V1Core get all namespace
 func setAllNamespace(clientSet kubernetes.Interface, options metav1.ListOptions, namespaces *[]string) {
-	nsList, err := clientSet.CoreV1().Namespaces().List(context.TODO(), options)
-	if err != nil {
-		log.Fatalf("Error get all namespaces by CoreV1: %s\n", err.Error())
-	}
-	if nsList == nil {
-		log.Warn("No namespaces returned.")
-		return
-	}
-
-	for _, ns := range nsList.Items {
-		*namespaces = append(*namespaces, ns.Name)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // checkConnection tests if you can connect to the cluster in your config,
 // and if you have the necessary permissions to use kubefwd.
 func checkConnection(clientSet kubernetes.Interface, namespaces []string) error {
+	_ = "STUB: not implemented"
 	// Check simple connectivity: can you connect to the api server
-	_, err := clientSet.Discovery().ServerVersion()
-	if err != nil {
-		return err
-	}
-
-	// Check RBAC permissions for each of the requested namespaces
-	requiredPermissions := []authorizationv1.ResourceAttributes{
-		{Verb: "list", Resource: "pods"}, {Verb: "get", Resource: "pods"}, {Verb: "watch", Resource: "pods"},
-		{Verb: "get", Resource: "services"},
-	}
-	for _, namespace := range namespaces {
-		for _, perm := range requiredPermissions {
-			perm.Namespace = namespace
-			var accessReview = &authorizationv1.SelfSubjectAccessReview{
-				Spec: authorizationv1.SelfSubjectAccessReviewSpec{
-					ResourceAttributes: &perm,
-				},
-			}
-			accessReview, err = clientSet.AuthorizationV1().SelfSubjectAccessReviews().Create(context.TODO(), accessReview, metav1.CreateOptions{})
-			if err != nil {
-				return err
-			}
-			if !accessReview.Status.Allowed {
-				return fmt.Errorf("missing RBAC permission: %v", perm)
-			}
-		}
-	}
-
 	return nil
 }
 
+// Check RBAC permissions for each of the requested namespaces
+
 // validateEnvironment checks root privileges and hosts file
-func validateEnvironment() bool {
-	hasRoot, err := utils.CheckRoot()
-	if !hasRoot {
-		log.Errorf(`
-This program requires superuser privileges to run. These
-privileges are required to add IP address aliases to your
-loopback interface. Superuser privileges are also needed
-to listen on low port numbers for these IP addresses.
-
-Try:
- - sudo -E kubefwd services (Unix)
- - Running a shell with administrator rights (Windows)
-
-`)
-		if err != nil {
-			log.Fatalf("Root check failure: %s", err.Error())
-		}
-		return false
-	}
-
-	if _, err = os.Stat(hostsPath); err != nil {
-		log.Fatalf("Hosts path does not exist: %s", hostsPath)
-	}
-	return true
-}
+func validateEnvironment() bool { _ = "STUB: not implemented"; return false }
 
 // detectAndConfigureIdleMode detects idle mode and configures flags
-func detectAndConfigureIdleMode(cmd *cobra.Command) bool {
-	idleMode := len(namespaces) == 0 && !isAllNs
-	if idleMode {
-		if !cmd.Flags().Changed("api") {
-			apiMode = true
-		}
-		if !cmd.Flags().Changed("auto-reconnect") {
-			autoReconnect = true
-		}
-		log.Println("Starting in idle mode - API enabled, waiting for namespaces/services via API")
-	}
-	return idleMode
-}
+func detectAndConfigureIdleMode(cmd *cobra.Command) bool { _ = "STUB: not implemented"; return false }
 
 // initializeTUIMode sets up TUI mode if enabled
-func initializeTUIMode(cmd *cobra.Command) {
-	if !tuiMode {
-		return
-	}
-	fwdtui.Version = Version
-	fwdtui.Enable()
-	fwdmetrics.GetRegistry().Start()
-	if !cmd.Flags().Changed("auto-reconnect") {
-		autoReconnect = true
-	}
-}
+func initializeTUIMode(cmd *cobra.Command) { _ = "STUB: not implemented"; return }
 
 // initializeAPIMode sets up API mode if enabled
-func initializeAPIMode(cmd *cobra.Command) {
-	if !apiMode {
-		return
-	}
-	fwdapi.Enable()
-	if !cmd.Flags().Changed("auto-reconnect") {
-		autoReconnect = true
-	}
-}
+func initializeAPIMode(cmd *cobra.Command) { _ = "STUB: not implemented"; return }
 
 // setupHostsFile initializes and backs up the hosts file
-func setupHostsFile() *txeh.Hosts {
-	hostFile, err := txeh.NewHosts(&txeh.HostsConfig{
-		ReadFilePath:    hostsPath,
-		WriteFilePath:   hostsPath,
-		MaxHostsPerLine: 0,
-	})
-	if err != nil {
-		log.Fatalf("HostFile error: %s", err.Error())
-	}
-
-	log.Printf("Loaded hosts file %s\n", hostFile.ReadFilePath)
-
-	msg, err := fwdhost.BackupHostFile(hostFile, refreshHostsBackup)
-	if err != nil {
-		log.Fatalf("Error backing up hostfile: %s\n", err.Error())
-	}
-	log.Printf("HostFile management: %s", msg)
-
-	handleStaleIPs(hostFile)
-	return hostFile
-}
+func setupHostsFile() *txeh.Hosts { _ = "STUB: not implemented"; return nil }
 
 // handleStaleIPs purges or reports stale IP entries
-func handleStaleIPs(hostFile *txeh.Hosts) {
-	if purgeStaleIps {
-		count, err := fwdhost.PurgeStaleIps(hostFile)
-		if err != nil {
-			log.Fatalf("Error purging stale IPs: %s\n", err.Error())
-		}
-		if count > 0 {
-			log.Printf("Purged %d stale host entries from previous kubefwd sessions\n", count)
-		}
-	} else {
-		staleCount := fwdhost.CountStaleEntries(hostFile)
-		if staleCount > 0 {
-			log.Infof("HOUSEKEEPING: Found %d existing host entries in kubefwd IP range. These will not affect operation and will be preserved. Use -p to purge on next run if you no longer need them.", staleCount)
-		}
-	}
-}
+func handleStaleIPs(hostFile *txeh.Hosts) { _ = "STUB: not implemented"; return }
 
 // getKubeConfigPath returns the kubeconfig path from flag or default
-func getKubeConfigPath(cmd *cobra.Command) string {
-	flagCfgFilePath := cmd.Flag("kubeconfig").Value.String()
-	if flagCfgFilePath != "" {
-		return flagCfgFilePath
-	}
-	return ""
-}
+func getKubeConfigPath(cmd *cobra.Command) string { _ = "STUB: not implemented"; return "" }
 
 // setupListOptions creates list options from command flags
 func setupListOptions(cmd *cobra.Command) metav1.ListOptions {
-	return metav1.ListOptions{
-		LabelSelector: cmd.Flag("selector").Value.String(),
-		FieldSelector: cmd.Flag("field-selector").Value.String(),
-	}
+	_ = "STUB: not implemented"
+	return *new(metav1.ListOptions)
 }
 
 // resolveNamespaces determines namespaces from config if not specified
 func resolveNamespaces(rawConfig *clientcmdapi.Config, idleMode bool) {
-	if len(namespaces) >= 1 || idleMode {
-		return
-	}
-	namespaces = []string{"default"}
-	x := rawConfig.CurrentContext
-	if len(contexts) > 0 {
-		x = contexts[0]
-	}
-
-	for ctxName, ctxConfig := range rawConfig.Contexts {
-		if ctxName == x && ctxConfig.Namespace != "" {
-			log.Printf("Using namespace %s from current context %s.", ctxConfig.Namespace, ctxName)
-			namespaces = []string{ctxConfig.Namespace}
-			break
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // setupSignalHandler sets up graceful shutdown on signals
-func setupSignalHandler(triggerShutdown func()) {
-	go func() {
-		sigChan := make(chan os.Signal, 2)
-		signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
-		defer signal.Stop(sigChan)
-
-		<-sigChan
-		if fwdtui.EventsEnabled() {
-			fwdtui.Emit(events.Event{Type: events.ShutdownStarted})
-		}
-		if !fwdtui.IsEnabled() {
-			log.Infof("Shutting down... (press Ctrl+C again to force)")
-		}
-		triggerShutdown()
-
-		<-sigChan
-		log.Warnf("Forced shutdown - cleaning up hosts file")
-		if err := fwdhost.RemoveAllocatedHosts(); err != nil {
-			log.Errorf("Failed to clean hosts file: %s", err)
-		}
-		os.Exit(1)
-	}()
-}
+func setupSignalHandler(triggerShutdown func()) { _ = "STUB: not implemented"; return }
 
 // setupTUIManager initializes TUI manager with callbacks
 func setupTUIManager(
@@ -352,14 +163,8 @@ func setupTUIManager(
 	clientSetsMu *sync.RWMutex,
 	getNsManager func() *fwdns.NamespaceManager,
 ) *fwdtui.Manager {
-	if !fwdtui.IsEnabled() {
-		return nil
-	}
-
-	tuiManager := fwdtui.Init(stopListenCh, triggerShutdown)
-	tuiManager.SetPodLogsStreamer(createPodLogsStreamer(clientSets, clientSetsMu, getNsManager))
-	tuiManager.SetErroredServicesReconnector(createErroredServicesReconnector())
-	return tuiManager
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // createPodLogsStreamer creates the pod logs streaming function
@@ -368,93 +173,17 @@ func createPodLogsStreamer(
 	clientSetsMu *sync.RWMutex,
 	getNsManager func() *fwdns.NamespaceManager,
 ) func(ctx context.Context, namespace, podName, containerName, k8sContext string, tailLines int64) (io.ReadCloser, error) {
-	return func(ctx context.Context, namespace, podName, containerName, k8sContext string, tailLines int64) (io.ReadCloser, error) {
-		clientSetsMu.RLock()
-		cs, ok := clientSets[k8sContext]
-		clientSetsMu.RUnlock()
-
-		var clientSet kubernetes.Interface
-		if ok && cs != nil {
-			clientSet = cs
-		}
-
-		if clientSet == nil {
-			if nsManager := getNsManager(); nsManager != nil {
-				clientSet = nsManager.GetClientSet(k8sContext)
-			}
-			if clientSet == nil {
-				return nil, fmt.Errorf("no clientset for context: %s", k8sContext)
-			}
-		}
-
-		opts := &v1.PodLogOptions{Follow: true, TailLines: &tailLines}
-		if containerName != "" {
-			opts.Container = containerName
-		}
-		return clientSet.CoreV1().Pods(namespace).GetLogs(podName, opts).Stream(ctx)
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // createErroredServicesReconnector creates the reconnection callback
-func createErroredServicesReconnector() func() int {
-	return func() int {
-		store := fwdtui.GetStore()
-		if store == nil {
-			return 0
-		}
-
-		forwards := store.GetFiltered()
-		erroredServices := make(map[string]bool)
-		for _, fwd := range forwards {
-			if fwd.Status == state.StatusError {
-				key := fwd.RegistryKey
-				if key == "" {
-					key = fwd.ServiceKey
-				}
-				erroredServices[key] = true
-			}
-		}
-
-		count := 0
-		for registryKey := range erroredServices {
-			if svcfwd := fwdsvcregistry.Get(registryKey); svcfwd != nil {
-				go svcfwd.ForceReconnect()
-				count++
-			}
-		}
-		return count
-	}
-}
+func createErroredServicesReconnector() func() int { _ = "STUB: not implemented"; return nil }
 
 // setupAPIManager initializes API manager with adapters
 func setupAPIManager(stopListenCh chan struct{}, triggerShutdown func()) *fwdapi.Manager {
-	if !fwdapi.IsEnabled() {
-		return nil
-	}
-
-	fwdtui.InitEventInfrastructure()
-	fwdmetrics.GetRegistry().Start()
-
-	apiManager := fwdapi.Init(stopListenCh, triggerShutdown, Version)
-
-	stateReader, metricsProvider, serviceController, eventStreamer := fwdapi.CreateAPIAdapters()
-	apiManager.SetStateReader(stateReader)
-	apiManager.SetMetricsProvider(metricsProvider)
-	apiManager.SetServiceController(serviceController)
-	apiManager.SetEventStreamer(eventStreamer)
-	apiManager.SetNamespaces(namespaces)
-	apiManager.SetContexts(contexts)
-	apiManager.SetTUIEnabled(tuiMode)
-
-	diagnosticsProvider := fwdapi.CreateDiagnosticsAdapter(func() types.ManagerInfo {
-		if mgr := fwdapi.GetManager(); mgr != nil {
-			return mgr
-		}
-		return nil
-	})
-	apiManager.SetDiagnosticsProvider(diagnosticsProvider)
-
-	return apiManager
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // startNamespaceWatchers starts watchers for each context/namespace
@@ -466,264 +195,41 @@ func startNamespaceWatchers(
 	clientSets map[string]*kubernetes.Clientset,
 	clientSetsMu *sync.RWMutex,
 ) {
-	for _, ctx := range contexts {
-		restConfig, err := configGetter.GetRestConfig(cfgFilePath, ctx)
-		if err != nil {
-			log.Fatalf("Error generating REST configuration: %s\n", err.Error())
-		}
-
-		clientSet, err := kubernetes.NewForConfig(restConfig)
-		if err != nil {
-			log.Fatalf("Error creating k8s clientSet: %s\n", err.Error())
-		}
-
-		clientSetsMu.Lock()
-		clientSets[ctx] = clientSet
-		clientSetsMu.Unlock()
-
-		if isAllNs {
-			if len(namespaces) > 1 {
-				log.Fatalf("Error: cannot combine options --all-namespaces and -n.")
-			}
-			setAllNamespace(clientSet, listOptions, &namespaces)
-		}
-
-		if err = checkConnection(clientSet, namespaces); err != nil {
-			log.Fatalf("Error connecting to k8s cluster: %s\n", err.Error())
-		}
-
-		for _, namespace := range namespaces {
-			if _, err := nsManager.StartWatcher(ctx, namespace, fwdns.WatcherOpts{
-				LabelSelector: listOptions.LabelSelector,
-				FieldSelector: listOptions.FieldSelector,
-			}); err != nil {
-				log.Errorf("Failed to start watcher for %s.%s: %v", namespace, ctx, err)
-			}
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // runMainLoop runs the main blocking loop
 func runMainLoop(tuiManager *fwdtui.Manager, apiManager *fwdapi.Manager, idleMode bool, stopListenCh chan struct{}) {
-	switch {
-	case tuiManager != nil:
-		if err := tuiManager.Run(); err != nil {
-			log.Errorf("TUI error: %s", err)
-		}
-	case apiManager != nil && !tuiMode:
-		log.Infof("API server running at http://%s/ (http://%s/)", fwdapi.APIIP+":"+fwdapi.APIPort, fwdapi.Hostname)
-		if idleMode {
-			log.Println("Idle mode: Add namespaces via POST /api/v1/namespaces or services via POST /api/v1/services")
-		}
-		log.Println("Press [Ctrl-C] to stop.")
-		<-stopListenCh
-	default:
-		<-stopListenCh
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // performShutdown handles graceful shutdown sequence
 func performShutdown(nsManager *fwdns.NamespaceManager, tuiManager *fwdtui.Manager, apiManager *fwdapi.Manager, hostFile *txeh.Hosts) {
-	go nsManager.StopAll()
-	select {
-	case <-nsManager.Done():
-		log.Debugf("All namespace watchers are done")
-	case <-time.After(3 * time.Second):
-		log.Debugf("Timeout waiting for namespace watchers, forcing exit")
-	}
-
-	select {
-	case <-fwdsvcregistry.Done():
-		log.Debugf("Service registry shutdown complete")
-	case <-time.After(3 * time.Second):
-		log.Debugf("Timeout waiting for service registry, forcing exit")
-	}
-
-	if tuiManager != nil {
-		select {
-		case <-tuiManager.Done():
-			log.Debugf("TUI cleanup complete")
-		case <-time.After(1 * time.Second):
-			log.Debugf("Timeout waiting for TUI cleanup")
-		}
-	}
-
-	if apiManager != nil {
-		apiManager.Stop()
-		select {
-		case <-apiManager.Done():
-			log.Debugf("API server cleanup complete")
-		case <-time.After(1 * time.Second):
-			log.Debugf("Timeout waiting for API cleanup")
-		}
-		_ = fwdapi.CleanupAPINetwork(hostFile)
-	}
-
-	if err := fwdhost.RemoveAllocatedHosts(); err != nil {
-		log.Errorf("Failed to clean hosts file: %s", err)
-	}
-
-	log.Infof("Clean exit")
+	_ = "STUB: not implemented"
+	return
 }
 
 // createNamespaceManager creates and configures the namespace manager
 func createNamespaceManager(hostFileWithLock *fwdport.HostFileWithLock, cfgFilePath string, listOptions metav1.ListOptions, stopListenCh chan struct{}) *fwdns.NamespaceManager {
-	return fwdns.NewManager(fwdns.ManagerConfig{
-		HostFile:        hostFileWithLock,
-		ConfigPath:      cfgFilePath,
-		Domain:          domain,
-		PortMapping:     mappings,
-		Timeout:         timeout,
-		FwdConfigPath:   fwdConfigurationPath,
-		FwdReservations: fwdReservations,
-		ResyncInterval:  resyncInterval,
-		RetryInterval:   retryInterval,
-		AutoReconnect:   autoReconnect,
-		LabelSelector:   listOptions.LabelSelector,
-		FieldSelector:   listOptions.FieldSelector,
-		GlobalStopCh:    stopListenCh,
-	})
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // wireUpAdapters creates adapters and wires them to managers
 func wireUpAdapters(getNsManager func() *fwdns.NamespaceManager, cfgFilePath string, apiManager *fwdapi.Manager, tuiManager *fwdtui.Manager) {
-	k8sDiscovery := fwdapi.NewKubernetesDiscoveryAdapter(getNsManager, cfgFilePath)
-	serviceCRUD := fwdapi.NewServiceCRUDAdapter(fwdtui.GetStore, getNsManager, cfgFilePath)
-	nsController := fwdapi.NewNamespaceManagerAdapter(getNsManager)
-
-	if apiManager != nil {
-		apiManager.SetKubernetesDiscovery(k8sDiscovery)
-		apiManager.SetServiceCRUD(serviceCRUD)
-	}
-
-	if tuiManager != nil {
-		tuiManager.SetBrowseDiscovery(k8sDiscovery)
-		tuiManager.SetBrowseServiceCRUD(serviceCRUD)
-		tuiManager.SetBrowseNamespaceController(nsController)
-		tuiManager.SetRemoveForwardCallback(func(key string) error {
-			fwdsvcregistry.RemoveByName(key)
-			return nil
-		})
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // startAPIServer starts the API server in background if enabled
-func startAPIServer(apiManager *fwdapi.Manager) {
-	if apiManager == nil {
-		return
-	}
-	go func() {
-		if err := apiManager.Run(); err != nil {
-			log.Errorf("API server error: %s", err)
-		}
-	}()
-}
+func startAPIServer(apiManager *fwdapi.Manager) { _ = "STUB: not implemented"; return }
 
 // configureTheme sets the terminal color scheme for lipgloss AdaptiveColor.
 // Priority: --theme flag > KUBEFWD_THEME env var > auto-detect.
-func configureTheme() {
-	theme := themeOverride
-	if theme == "" {
-		theme = os.Getenv("KUBEFWD_THEME")
-	}
-	theme = strings.ToLower(strings.TrimSpace(theme))
+func configureTheme() { _ = "STUB: not implemented"; return }
 
-	switch theme {
-	case "light":
-		styles.SetDarkTheme(false)
-		log.Printf("Theme: light (text colors optimized for light terminal backgrounds)")
-	case "dark":
-		styles.SetDarkTheme(true)
-		log.Printf("Theme: dark")
-	case "":
-		// default dark theme (no change needed)
-	default:
-		log.Warnf("Unknown theme %q, using auto-detect. Valid values: light, dark", theme)
-	}
-}
+// default dark theme (no change needed)
 
-func runCmd(cmd *cobra.Command, _ []string) {
-	if verbose {
-		log.SetLevel(log.DebugLevel)
-	}
-
-	if !validateEnvironment() {
-		return
-	}
-
-	configureTheme()
-
-	idleMode := detectAndConfigureIdleMode(cmd)
-	initializeTUIMode(cmd)
-	initializeAPIMode(cmd)
-
-	if !tuiMode && !apiMode && !idleMode {
-		log.Println("Press [Ctrl-C] to stop forwarding.")
-		log.Println("'cat " + hostsPath + "' to see all host entries.")
-	}
-
-	hostFile := setupHostsFile()
-
-	if domain != "" {
-		log.Printf("Adding custom domain %s to all forwarded entries\n", domain)
-	}
-
-	cfgFilePath := getKubeConfigPath(cmd)
-	configGetter := fwdcfg.NewConfigGetter()
-	rawConfig, err := configGetter.GetClientConfig(cfgFilePath)
-	if err != nil {
-		log.Fatalf("Error in get rawConfig: %s\n", err.Error())
-	}
-
-	listOptions := setupListOptions(cmd)
-	resolveNamespaces(rawConfig, idleMode)
-
-	if len(contexts) < 1 {
-		contexts = append(contexts, rawConfig.CurrentContext)
-	}
-
-	stopListenCh := make(chan struct{})
-	var stopOnce sync.Once
-	triggerShutdown := func() {
-		stopOnce.Do(func() {
-			close(stopListenCh)
-		})
-	}
-
-	clientSets := make(map[string]*kubernetes.Clientset)
-	var clientSetsMu sync.RWMutex
-	var nsManager *fwdns.NamespaceManager
-	getNsManager := func() *fwdns.NamespaceManager { return nsManager }
-
-	tuiManager := setupTUIManager(stopListenCh, triggerShutdown, clientSets, &clientSetsMu, getNsManager)
-	apiManager := setupAPIManager(stopListenCh, triggerShutdown)
-	setupSignalHandler(triggerShutdown)
-
-	fwdsvcregistry.Init(stopListenCh)
-
-	hostFileWithLock := &fwdport.HostFileWithLock{Hosts: hostFile}
-	if fwdapi.IsEnabled() {
-		if err := fwdapi.SetupAPINetwork(hostFileWithLock); err != nil {
-			log.Fatalf("Failed to setup API network: %s", err)
-		}
-	}
-
-	nsManager = createNamespaceManager(hostFileWithLock, cfgFilePath, listOptions, stopListenCh)
-	wireUpAdapters(getNsManager, cfgFilePath, apiManager, tuiManager)
-
-	if apiManager != nil {
-		apiManager.SetNamespaceManager(nsManager)
-	}
-	if tuiManager != nil && len(contexts) > 0 {
-		tuiManager.SetHeaderContext(contexts[0])
-	}
-
-	if !idleMode {
-		startNamespaceWatchers(configGetter, cfgFilePath, nsManager, listOptions, clientSets, &clientSetsMu)
-	}
-
-	startAPIServer(apiManager)
-
-	runMainLoop(tuiManager, apiManager, idleMode, stopListenCh)
-	performShutdown(nsManager, tuiManager, apiManager, hostFile)
-}
+func runCmd(cmd *cobra.Command, _ []string) { _ = "STUB: not implemented"; return }

@@ -47,269 +47,176 @@ type Server struct {
 }
 
 // Enable marks MCP mode as enabled
-func Enable() {
-	enabledMu.Lock()
-	enabled = true
-	enabledMu.Unlock()
-}
+func Enable() { _ = "STUB: not implemented"; return }
 
 // IsEnabled returns whether MCP mode is enabled
-func IsEnabled() bool {
-	enabledMu.RLock()
-	defer enabledMu.RUnlock()
-	return enabled
-}
+func IsEnabled() bool { _ = "STUB: not implemented"; return false }
 
 // Init initializes the global MCP server
-func Init(version string) *Server {
-	serverOnce.Do(func() {
-		globalServer = &Server{
-			version: version,
-			stopCh:  make(chan struct{}),
-			doneCh:  make(chan struct{}),
-		}
-		globalServer.setupServer()
-	})
-	return globalServer
-}
+func Init(version string) *Server { _ = "STUB: not implemented"; return nil }
 
 // GetServer returns the global MCP server instance
-func GetServer() *Server {
-	return globalServer
-}
+func GetServer() *Server { _ = "STUB: not implemented"; return nil }
 
 // SetStateReader sets the state reader adapter
-func (s *Server) SetStateReader(sr types.StateReader) {
-	s.mu.Lock()
-	s.stateReader = sr
-	s.mu.Unlock()
-}
+func (s *Server) SetStateReader(sr types.StateReader) { _ = "STUB: not implemented"; return }
 
 // SetMetricsProvider sets the metrics provider adapter
-func (s *Server) SetMetricsProvider(mp types.MetricsProvider) {
-	s.mu.Lock()
-	s.metrics = mp
-	s.mu.Unlock()
-}
+func (s *Server) SetMetricsProvider(mp types.MetricsProvider) { _ = "STUB: not implemented"; return }
 
 // SetServiceController sets the service controller adapter
 func (s *Server) SetServiceController(sc types.ServiceController) {
-	s.mu.Lock()
-	s.controller = sc
-	s.mu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
 
 // SetDiagnosticsProvider sets the diagnostics provider adapter
 func (s *Server) SetDiagnosticsProvider(dp types.DiagnosticsProvider) {
-	s.mu.Lock()
-	s.diagnostics = dp
-	s.mu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
 
 // SetManagerInfo sets the manager info getter
-func (s *Server) SetManagerInfo(getter func() types.ManagerInfo) {
-	s.mu.Lock()
-	s.getManagerInfo = getter
-	s.mu.Unlock()
-}
+func (s *Server) SetManagerInfo(getter func() types.ManagerInfo) { _ = "STUB: not implemented"; return }
 
 // SetNamespaceController sets the namespace controller for CRUD operations
 func (s *Server) SetNamespaceController(controller types.NamespaceController) {
-	s.mu.Lock()
-	s.namespaceController = controller
-	s.mu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
 
 // SetServiceCRUD sets the service CRUD controller for add/remove operations
-func (s *Server) SetServiceCRUD(crud types.ServiceCRUD) {
-	s.mu.Lock()
-	s.serviceCRUD = crud
-	s.mu.Unlock()
-}
+func (s *Server) SetServiceCRUD(crud types.ServiceCRUD) { _ = "STUB: not implemented"; return }
 
 // SetKubernetesDiscovery sets the Kubernetes discovery provider
 func (s *Server) SetKubernetesDiscovery(discovery types.KubernetesDiscovery) {
-	s.mu.Lock()
-	s.k8sDiscovery = discovery
-	s.mu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
 
 // SetConnectionInfoProvider sets the connection info provider
 func (s *Server) SetConnectionInfoProvider(provider types.ConnectionInfoProvider) {
-	s.mu.Lock()
-	s.connectionInfo = provider
-	s.mu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
 
 // SetAnalysisProvider sets the analysis provider for AI-optimized endpoints
 func (s *Server) SetAnalysisProvider(provider *AnalysisProviderHTTP) {
-	s.mu.Lock()
-	s.analysisProvider = provider
-	s.mu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
 
 // SetHTTPTrafficProvider sets the HTTP traffic provider for traffic inspection
 func (s *Server) SetHTTPTrafficProvider(provider *HTTPTrafficProviderHTTP) {
-	s.mu.Lock()
-	s.httpTrafficProvider = provider
-	s.mu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
 
 // SetHistoryProvider sets the history provider for event/error/reconnection history
 func (s *Server) SetHistoryProvider(provider *HistoryProviderHTTP) {
-	s.mu.Lock()
-	s.historyProvider = provider
-	s.mu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
 
 // setupServer creates the MCP server and registers tools/resources
-func (s *Server) setupServer() {
-	s.mcpServer = mcp.NewServer(&mcp.Implementation{
-		Name:    "kubefwd",
-		Version: s.version,
-	}, nil)
+func (s *Server) setupServer() { _ = "STUB: not implemented"; return }
 
-	// Register tools
-	s.registerTools()
+// Register tools
 
-	// Register resources
-	s.registerResources()
+// Register resources
 
-	// Register prompts
-	s.registerPrompts()
-}
+// Register prompts
 
 // Run starts the MCP server on stdio transport (blocking)
-func (s *Server) Run(ctx context.Context) error {
-	defer close(s.doneCh)
+func (s *Server) Run(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
 
-	// Create a context that cancels when stop is called
-	runCtx, cancel := context.WithCancel(ctx)
-	go func() {
-		select {
-		case <-s.stopCh:
-			cancel()
-		case <-runCtx.Done():
-		}
-	}()
+// Create a context that cancels when stop is called
 
-	// Run on stdio transport
-	return s.mcpServer.Run(runCtx, &mcp.StdioTransport{})
-}
+// Run on stdio transport
 
 // Stop signals the server to stop
 func (s *Server) Stop() {
-	close(s.stopCh)
+	_ = "STUB: not implemented"
+
+	// Done returns a channel that closes when the server stops
+	return
 }
 
-// Done returns a channel that closes when the server stops
 func (s *Server) Done() <-chan struct{} {
-	return s.doneCh
+	_ = "STUB: not implemented"
+
+	// getState safely gets the state reader
+	return nil
 }
 
-// getState safely gets the state reader
 func (s *Server) getState() types.StateReader {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.stateReader
+	_ = "STUB: not implemented"
+	return *new(types.StateReader)
 }
 
 // getMetrics safely gets the metrics provider
 func (s *Server) getMetrics() types.MetricsProvider {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.metrics
+	_ = "STUB: not implemented"
+	return *new(types.MetricsProvider)
 }
 
 // getController safely gets the service controller
 func (s *Server) getController() types.ServiceController {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.controller
+	_ = "STUB: not implemented"
+	return *new(types.ServiceController)
 }
 
 // getDiagnostics safely gets the diagnostics provider
 func (s *Server) getDiagnostics() types.DiagnosticsProvider {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.diagnostics
+	_ = "STUB: not implemented"
+	return *new(types.DiagnosticsProvider)
 }
 
 // getManager safely gets the manager info
 func (s *Server) getManager() types.ManagerInfo {
-	s.mu.RLock()
-	getter := s.getManagerInfo
-	s.mu.RUnlock()
-	if getter != nil {
-		return getter()
-	}
-	return nil
+	_ = "STUB: not implemented"
+	return *new(types.ManagerInfo)
 }
 
 // getNamespaceController safely gets the namespace controller
 func (s *Server) getNamespaceController() types.NamespaceController {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.namespaceController
+	_ = "STUB: not implemented"
+	return *new(types.NamespaceController)
 }
 
 // getServiceCRUD safely gets the service CRUD controller
 func (s *Server) getServiceCRUD() types.ServiceCRUD {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.serviceCRUD
+	_ = "STUB: not implemented"
+	return *new(types.ServiceCRUD)
 }
 
 // getK8sDiscovery safely gets the Kubernetes discovery provider
 func (s *Server) getK8sDiscovery() types.KubernetesDiscovery {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.k8sDiscovery
+	_ = "STUB: not implemented"
+	return *new(types.KubernetesDiscovery)
 }
 
 // getCurrentContext returns the current kubeconfig context, or empty string if unavailable
-func (s *Server) getCurrentContext() string {
-	k8s := s.getK8sDiscovery()
-	if k8s == nil {
-		return ""
-	}
-	resp, err := k8s.ListContexts()
-	if err != nil || resp == nil {
-		return ""
-	}
-	return resp.CurrentContext
-}
+func (s *Server) getCurrentContext() string { _ = "STUB: not implemented"; return "" }
 
 // getConnectionInfo safely gets the connection info provider
 func (s *Server) getConnectionInfo() types.ConnectionInfoProvider {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.connectionInfo
+	_ = "STUB: not implemented"
+	return *new(types.ConnectionInfoProvider)
 }
 
 // getAnalysisProvider safely gets the analysis provider
-func (s *Server) getAnalysisProvider() *AnalysisProviderHTTP {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.analysisProvider
-}
+func (s *Server) getAnalysisProvider() *AnalysisProviderHTTP { _ = "STUB: not implemented"; return nil }
 
 // getHTTPTrafficProvider safely gets the HTTP traffic provider
 func (s *Server) getHTTPTrafficProvider() *HTTPTrafficProviderHTTP {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.httpTrafficProvider
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // getHistoryProvider safely gets the history provider
-func (s *Server) getHistoryProvider() *HistoryProviderHTTP {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.historyProvider
-}
+func (s *Server) getHistoryProvider() *HistoryProviderHTTP { _ = "STUB: not implemented"; return nil }
 
 // ServeStdio starts the MCP server on stdio transport and blocks until done.
 // This is a convenience wrapper around Run for use with HTTP client mode.
-func (s *Server) ServeStdio() error {
-	return s.Run(context.Background())
-}
+func (s *Server) ServeStdio() error { _ = "STUB: not implemented"; return nil }
